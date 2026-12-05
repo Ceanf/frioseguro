@@ -1,0 +1,43 @@
+name: CI FríoSeguro
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pruebas:
+    name: Pruebas unitarias (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v
+
+  build:
+    name: Construcción de imágenes Docker
+    needs: pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose config --quiet
+      - run: docker compose build
+      - name: Prueba de humo (levantar y verificar la API)
+        run: |
+          docker compose up -d
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8000/health && break
+            sleep 3
+          done
+          sleep 15
+          curl -sf http://localhost:8000/refrigeradoras | grep REF-01
+          curl -sf http://localhost:8001/health
+          curl -sf http://localhost:8002/health
+      - name: Logs si algo falla
+        if: failure()
+        run: docker compose logs
+      - run: docker compose down -v
+        if: always()
