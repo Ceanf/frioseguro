@@ -54,6 +54,9 @@ Sin claves, el sistema funciona en **modo demo**: la IA usa reglas y las alertas
 
 **OpenAI:** crea una clave en https://platform.openai.com/api-keys y ponla en `.env` → `OPENAI_API_KEY=sk-...`
 
+**OpenAI:** usar OpenRouter en lugar de OpenAI
+OPENAI_BASE_URL=https://openrouter.ai/api/v1
+
 **Telegram:**
 1. En Telegram, habla con **@BotFather** → `/newbot` → copia el token a `TELEGRAM_BOT_TOKEN`.
 2. Escríbele cualquier mensaje a tu bot.
